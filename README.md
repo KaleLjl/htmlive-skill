@@ -1,8 +1,8 @@
-# 页享 · HTMLive — Agent Skill & Client Plugins
+# HTMLive — Presentation Agent Skill & Client Plugins
 
 Edit HTML. Share it live.
 
-Official public distribution repository for **HTMLive (页享)** agent skills and AI client plugins. All plugins connect to the remote Streamable HTTP MCP server at `https://htmlive.app/mcp`.
+Official public distribution repository for **HTMLive** presentation agent skills and AI client plugins. Build, revise, and publish 16:9 HTML slide decks directly from your AI client via the remote Streamable HTTP MCP server at `https://htmlive.app/mcp`.
 
 ## Repository layout
 
