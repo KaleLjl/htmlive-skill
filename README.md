@@ -57,6 +57,16 @@ Add the remote MCP server in `~/.cursor/mcp.json`, or install the plugin from `c
 codex mcp add htmlive --url https://htmlive.app/mcp
 ```
 
+## Maintainer commands
+
+Edit `skills/htmlive/` as the single source of truth, then sync it into each client folder (and optionally pack upload ZIPs into gitignored `dist/`):
+
+```bash
+npm run sync          # Sync skills/htmlive/ -> claude/, cursor/, openai/
+npm run pack:openai   # Sync and build dist/htmlive-openai-plugin.zip for ChatGPT/Codex upload
+npm run pack:all      # Sync and build ZIPs for all clients in dist/
+```
+
 ## Links
 
 - Website: https://htmlive.app
