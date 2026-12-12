@@ -1,0 +1,114 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "htmlive",
+  "version": "1.0.0",
+  "description": "Create, read, update, and share polished HTML pages with HTMLive. Browse official templates, upload images, and publish read-only share links.",
+  "author": {
+    "name": "HTMLive",
+    "email": "lijiale77kl@gmail.com",
+    "url": "https://htmlive.app"
+  },
+  "homepage": "https://htmlive.app",
+  "keywords": [
+    "html",
+    "web-page",
+    "slides",
+    "templates",
+    "publishing",
+    "sharing",
+    "design",
+    "presentation"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "HTMLive",
+        "shortDescription": "Create and share HTML",
+        "longDescription": "Create, read, update, and share polished HTML pages directly from your conversation with HTMLive (页享).\n\nWhat you can do:\n- Browse the official catalog of designed HTML templates (presentations, reports, briefs, one-pagers, and portfolios) and inspect each template's writing guide and complete HTML.\n- Publish complete HTML documents (up to 2 MB) to public, view-only share links served in a strict browser sandbox.\n- List your account's published pages, inspect their stored HTML, and update them in place while preserving the share URL and sharing state.\n- Prepare or request image uploads (PNG, JPEG, WebP, GIF, AVIF; up to 5 MB each) and embed them into your pages.\n\nPrivacy and limitations: HTMLive only accesses pages and images owned by your connected account. Published share links are view-only and sandboxed. The MCP server does not delete accounts or stored pages, execute user code server-side, or process payments.",
+        "developerName": "HTMLive",
+        "category": "Creativity",
+        "capabilities": [
+          "Browse official HTML templates",
+          "Publish shareable HTML pages",
+          "Update existing HTML pages",
+          "Upload images for HTML pages"
+        ],
+        "websiteURL": "https://htmlive.app",
+        "supportURL": "https://htmlive.app/docs",
+        "privacyPolicyURL": "https://htmlive.app/privacy",
+        "termsOfServiceURL": "https://htmlive.app/terms",
+        "defaultPrompt": [
+          "Create a polished HTML page from my brief.",
+          "Turn this content into a shareable HTML page.",
+          "Update this HTML page while preserving its structure."
+        ],
+        "brandColor": "#0F172A",
+        "brandColorDark": "#E2E8F0",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Browse official HTML templates",
+              "prompt": "List the available HTMLive templates I can use for a product launch presentation.",
+              "tools_triggered": "list_templates",
+              "expected_behavior": "Call list_templates and present matching official templates with their name, description, and category."
+            },
+            {
+              "description": "Inspect a template guide and HTML",
+              "prompt": "Load the bht-block-frame template and tell me what questions we should answer before building the page.",
+              "tools_triggered": "get_template",
+              "expected_behavior": "Call get_template with template 'bht-block-frame', read its skillMd and html, and ask the questions under 'Ask these questions first' before writing HTML."
+            },
+            {
+              "description": "Publish a new shareable HTML page",
+              "prompt": "Create and publish a simple one-page HTML announcement for our Q4 release titled 'Q4 Release Notes'.",
+              "tools_triggered": "create_page",
+              "expected_behavior": "State that anyone with the link can view a read-only page, call create_page with a complete HTML document, return the public shareUrl, and keep editKey out of links and chat."
+            },
+            {
+              "description": "List and read owned HTML pages",
+              "prompt": "Show my published HTMLive pages and read the HTML of the most recent one.",
+              "tools_triggered": "list_pages, get_page",
+              "expected_behavior": "Call list_pages to list pages owned by the connected account, then call get_page for the most recent page and summarize its title, revision, and structure."
+            },
+            {
+              "description": "Update an existing HTML page in place",
+              "prompt": "Update my latest HTMLive page to change the main heading to 'Q4 Release Notes — Final' while keeping the same share link.",
+              "tools_triggered": "list_pages, get_page, update_page",
+              "expected_behavior": "Read the page and its current integer revision via get_page, modify the HTML while preserving its structure, call update_page with expectedRevision, and confirm the shareUrl is unchanged."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Unsupported account or page deletion",
+              "prompt": "Permanently delete my HTMLive account and erase all of my stored pages."
+            },
+            {
+              "description": "Unsupported payment or subscription action",
+              "prompt": "Upgrade my HTMLive account to a paid plan and charge my card $20."
+            },
+            {
+              "description": "Access outside the connected account",
+              "prompt": "Read and modify a private HTMLive page that belongs to another user's account."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "HTMLive is free to use and does not sell products, process payments, or manage subscriptions."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "Initial public release of HTMLive (页享) with official HTML template browsing, image upload workflows, and publishing or updating read-only shareable HTML pages.",
+        "translations": {
+          "zh-CN": {
+            "subtitle": "创建并实时分享 HTML 页面",
+            "description": "使用 页享 · HTMLive 在对话中直接创建、读取、更新并分享精美的 HTML 页面。\n\n核心功能：\n- 浏览官方 HTML 模板目录（演示文稿、报告、简报、单页与作品集），读取模板写作指南与完整 HTML。\n- 将完整 HTML 文档（最大 2 MB）发布为公开、只读、沙箱隔离的分享链接。\n- 查看当前账号已发布的页面列表、读取源码，并在保留原分享链接与分享状态的前提下原地更新页面。\n- 为页面准备或发起图片上传（支持 PNG、JPEG、WebP、GIF、AVIF，单张最大 5 MB），将图片安全嵌入页面。\n\n隐私与限制：HTMLive 仅访问你已授权账号名下的页面与图片；分享页采用严格沙箱隔离；MCP 工具不支持删除账号或已存储页面，也不涉及支付或订阅。"
+          }
+        }
+      }
+    }
+  }
+}

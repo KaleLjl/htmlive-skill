@@ -1,0 +1,23 @@
+{
+  "name": "htmlive",
+  "version": "1.0.0",
+  "description": "Create, read, update, and share polished HTML pages with HTMLive (页享). Browse official templates, upload images, and publish read-only share links.",
+  "author": {
+    "name": "HTMLive",
+    "email": "lijiale77kl@gmail.com"
+  },
+  "homepage": "https://htmlive.app",
+  "repository": "https://github.com/KaleLjl/htmlive-skill",
+  "license": "MIT",
+  "logo": "assets/icon.png",
+  "keywords": [
+    "html",
+    "web-page",
+    "slides",
+    "templates",
+    "publishing",
+    "sharing",
+    "design",
+    "presentation"
+  ]
+}

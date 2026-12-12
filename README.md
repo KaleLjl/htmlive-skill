@@ -1,11 +1,67 @@
-# htmlive
+# 页享 · HTMLive — Agent Skill & Client Plugins
 
-Agent skill for 页享 · HTMLive. It tells an agent when to use HTMLive, which template to pick, and how to publish HTML the caller already wrote.
+Edit HTML. Share it live.
 
-Installing this skill copies these instructions only. It does not connect the HTMLive MCP server, sign anyone in, or connect every host. The skill file gives the public MCP address when the tools are missing.
+Official public distribution repository for **HTMLive (页享)** agent skills and AI client plugins. All plugins connect to the remote Streamable HTTP MCP server at `https://htmlive.app/mcp`.
+
+## Repository layout
+
+| Path | Target | Notes |
+| --- | --- | --- |
+| `skills/htmlive/` | Agent Skills (`skills.sh` / `npx skills add`) | Workflow instructions and MCP tool reference |
+| `claude/` | Claude Directory / Claude.ai / Cowork / Claude Code | Plugin bundle (`Plugin path: claude`) |
+| `cursor/` | Cursor Marketplace | Cursor plugin (`.cursor-plugin/plugin.json` + `mcp.json` + `skills/`) |
+| `openai/` | ChatGPT & Codex (OpenAI Plugin Directory) | Agent Plugins source (`plugin.json` + `mcp.json` + `skills/`) |
+
+## Quick install
+
+### Standalone Agent Skill
+
+Installing the skill copies workflow instructions only; it does not connect the MCP server or sign anyone in.
 
 ```bash
 npx skills add KaleLjl/htmlive-skill
 ```
 
-The skill directory is `skills/htmlive/`. There is no `SKILL.md` at the repository root.
+### Claude Code
+
+Install the plugin bundle directly from this repository:
+
+```text
+/plugin install htmlive --marketplace KaleLjl/htmlive-skill
+```
+
+Or add the remote MCP server directly:
+
+```bash
+claude mcp add --transport http htmlive https://htmlive.app/mcp
+```
+
+### Cursor
+
+Add the remote MCP server in `~/.cursor/mcp.json`, or install the plugin from `cursor/`:
+
+```json
+{
+  "mcpServers": {
+    "htmlive": {
+      "url": "https://htmlive.app/mcp"
+    }
+  }
+}
+```
+
+### Codex CLI
+
+```bash
+codex mcp add htmlive --url https://htmlive.app/mcp
+```
+
+## Links
+
+- Website: https://htmlive.app
+- Templates: https://htmlive.app/templates
+- Connect Guide: https://htmlive.app/connect
+- Documentation & Support: https://htmlive.app/docs
+- Privacy Policy: https://htmlive.app/privacy
+- Terms of Service: https://htmlive.app/terms

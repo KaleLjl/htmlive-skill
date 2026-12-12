@@ -1,0 +1,27 @@
+{
+  "name": "htmlive",
+  "owner": {
+    "name": "HTMLive",
+    "email": "lijiale77kl@gmail.com"
+  },
+  "metadata": {
+    "description": "Official plugins and agent skills for HTMLive (页享).",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "htmlive",
+      "source": "./claude",
+      "description": "Create, read, update, and share polished HTML pages with HTMLive (页享). Browse official templates, upload images, and publish read-only share links.",
+      "version": "1.0.0",
+      "author": {
+        "name": "HTMLive",
+        "email": "lijiale77kl@gmail.com",
+        "url": "https://htmlive.app"
+      },
+      "homepage": "https://htmlive.app",
+      "repository": "https://github.com/KaleLjl/htmlive-skill",
+      "license": "MIT"
+    }
+  ]
+}
