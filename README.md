@@ -2,7 +2,7 @@
 
 Edit HTML. Share it live.
 
-Official public distribution repository for **HTMLive** presentation agent skills and AI client plugins. Build, revise, and publish 16:9 HTML slide decks directly from your AI client via the remote Streamable HTTP MCP server at `https://htmlive.app/mcp`.
+Official public distribution repository for **HTMLive** presentation agent skills and AI client plugins. Build, revise, and publish HTML slide decks directly from your AI client via the remote Streamable HTTP MCP server at `https://htmlive.app/mcp`.
 
 ## Repository layout
 

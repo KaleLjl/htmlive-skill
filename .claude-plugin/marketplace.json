@@ -12,7 +12,7 @@
     {
       "name": "htmlive",
       "source": "./claude",
-      "description": "Create, revise, and share polished 16:9 HTML presentations and slide decks with HTMLive. Browse official slide templates, upload images, and publish read-only share links.",
+      "description": "Create, revise, and share polished HTML presentations and slide decks with HTMLive. Browse official slide templates, upload images, and publish read-only share links.",
       "version": "1.0.0",
       "author": {
         "name": "HTMLive",
