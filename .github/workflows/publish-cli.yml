@@ -1,0 +1,31 @@
+name: Publish HTMLive CLI to npm
+
+on:
+  push:
+    tags:
+      - "cli-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - name: Smoke test CLI binary
+        run: |
+          node cli/dist/bin.mjs --version
+          node cli/dist/bin.mjs --help
+          node cli/dist/bin.mjs skill print | head -n 5
+      - name: Publish to npm with provenance
+        working-directory: cli
+        run: npm publish --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

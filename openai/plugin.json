@@ -58,9 +58,9 @@
             },
             {
               "description": "Inspect a template guide and HTML",
-              "prompt": "Load the bht-block-frame template and tell me what questions we should answer before building the page.",
+              "prompt": "Load the bht-blue-professional template and tell me what questions we should answer before building the page.",
               "tools_triggered": "get_template",
-              "expected_behavior": "Call get_template with template 'bht-block-frame', read its skillMd and html, and ask the questions under 'Ask these questions first' before writing HTML."
+              "expected_behavior": "Call get_template with template 'bht-blue-professional', read its skillMd and html, and ask the questions under 'Ask these questions first' before writing HTML."
             },
             {
               "description": "Publish a new shareable HTML page",
