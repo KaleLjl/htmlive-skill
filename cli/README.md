@@ -20,7 +20,7 @@ npx htmlive-cli --help
 # 1. Sign in via browser verification code (or --token yg_...)
 htmlive login
 
-# 2. Install the HTMLive CLI skill into Claude Code / Cursor / Codex / Antigravity
+# 2. Choose your AI clients interactively (or pass --target claude,cursor,windsurf,... / --yes)
 htmlive skill install
 
 # 3. Pick an official template and scaffold a local editable file

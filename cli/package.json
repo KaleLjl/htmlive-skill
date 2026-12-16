@@ -1,10 +1,10 @@
 {
   "name": "htmlive-cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "HTMLive CLI — publish, pull, patch, and share live HTML pages and slide decks from your terminal or coding agent.",
   "type": "module",
   "bin": {
-    "htmlive": "./dist/bin.mjs"
+    "htmlive": "dist/bin.mjs"
   },
   "files": [
     "dist/bin.mjs",
@@ -18,7 +18,7 @@
   "homepage": "https://htmlive.app",
   "repository": {
     "type": "git",
-    "url": "https://github.com/KaleLjl/htmlive-skill.git",
+    "url": "git+https://github.com/KaleLjl/htmlive-skill.git",
     "directory": "cli"
   },
   "bugs": {

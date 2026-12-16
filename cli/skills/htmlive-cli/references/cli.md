@@ -45,7 +45,9 @@ Pass `--json` to any command for machine-readable output.
 
 ## Skill Management
 
-- `htmlive skill install [--target claude|cursor|codex|antigravity|project|all] [--dir <path>] [--json]`
-  Installs `SKILL.md` and `references/cli.md` into the selected coding agent skill directory.
+- `htmlive skill install [--target <id,id|detected|all>] [--scope global|project] [--dir <path>] [-y|--yes] [--json]`
+  Installs `SKILL.md` and `references/cli.md` into your chosen AI coding clients. In an interactive terminal (without `--target`/`--yes`/`--json`), shows a multi-select checklist of all supported clients with detected ones pre-selected. Supports Claude Code (`claude`), Cursor (`cursor`), OpenAI Codex (`codex`), Antigravity (`antigravity`), Gemini CLI (`gemini`), GitHub Copilot (`copilot`), Windsurf (`windsurf`), OpenCode (`opencode`), OpenClaw (`openclaw`), Cline (`cline`), Roo Code (`roo`), Trae (`trae`), Amp (`amp`), Goose (`goose`), Kiro (`kiro`), Factory Droid (`droid`), Continue (`continue`), Universal (`universal` -> `~/.agents/skills`), and Current project (`project` -> `./.agents/skills`).
+- `htmlive skill targets [--scope global|project] [--json]`
+  Lists every supported client ID, whether it is detected on this machine, and its skill directory.
 - `htmlive skill print`
   Prints the bundled `SKILL.md`.

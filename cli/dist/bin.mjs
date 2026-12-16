@@ -9955,6 +9955,190 @@ import { homedir as homedir2 } from "node:os";
 import { dirname, join as join2, resolve as resolve2 } from "node:path";
 import { fileURLToPath } from "node:url";
 var CLI_SKILL_NAME = "htmlive-cli";
+function xdgConfigHome(home, env) {
+  return env.XDG_CONFIG_HOME?.trim() || join2(home, ".config");
+}
+var SUPPORTED_SKILL_AGENTS = [
+  {
+    id: "claude",
+    label: "Claude Code",
+    detectHomeDirs: [".claude"],
+    globalParents: (home) => [join2(home, ".claude", "skills")],
+    projectParent: join2(".claude", "skills")
+  },
+  {
+    id: "cursor",
+    label: "Cursor",
+    detectHomeDirs: [".cursor"],
+    globalParents: (home) => [join2(home, ".cursor", "skills")],
+    projectParent: join2(".cursor", "skills")
+  },
+  {
+    id: "codex",
+    label: "OpenAI Codex",
+    detectHomeDirs: [".codex"],
+    globalParents: (home) => [join2(home, ".codex", "skills")],
+    projectParent: join2(".codex", "skills")
+  },
+  {
+    id: "antigravity",
+    label: "Antigravity",
+    detectHomeDirs: [join2(".gemini", "antigravity"), join2(".gemini", "antigravity-cli")],
+    globalParents: (home) => {
+      const appDir = join2(home, ".gemini", "antigravity");
+      const cliDir = join2(home, ".gemini", "antigravity-cli");
+      const out = [];
+      if (existsSync(appDir)) out.push(join2(appDir, "skills"));
+      if (existsSync(cliDir)) out.push(join2(cliDir, "skills"));
+      if (out.length === 0) out.push(join2(appDir, "skills"));
+      return out;
+    },
+    projectParent: join2(".agents", "skills")
+  },
+  {
+    id: "gemini",
+    label: "Gemini CLI",
+    detectHomeDirs: [".gemini"],
+    globalParents: (home) => [join2(home, ".gemini", "skills")],
+    projectParent: join2(".gemini", "skills")
+  },
+  {
+    id: "copilot",
+    label: "GitHub Copilot",
+    detectHomeDirs: [".copilot"],
+    globalParents: (home) => [join2(home, ".copilot", "skills")],
+    projectParent: join2(".github", "skills")
+  },
+  {
+    id: "windsurf",
+    label: "Windsurf",
+    detectHomeDirs: [join2(".codeium", "windsurf")],
+    globalParents: (home) => [join2(home, ".codeium", "windsurf", "skills")],
+    projectParent: join2(".windsurf", "skills")
+  },
+  {
+    id: "opencode",
+    label: "OpenCode",
+    detectHomeDirs: [join2(".config", "opencode")],
+    globalParents: (home, env) => [join2(xdgConfigHome(home, env), "opencode", "skills")],
+    projectParent: join2(".opencode", "skills")
+  },
+  {
+    id: "openclaw",
+    label: "OpenClaw",
+    detectHomeDirs: [".openclaw"],
+    globalParents: (home) => [join2(home, ".openclaw", "skills")],
+    projectParent: join2(".openclaw", "skills")
+  },
+  {
+    id: "cline",
+    label: "Cline",
+    detectHomeDirs: [".cline"],
+    globalParents: (home) => [join2(home, ".cline", "skills")],
+    projectParent: join2(".cline", "skills")
+  },
+  {
+    id: "roo",
+    label: "Roo Code",
+    detectHomeDirs: [".roo"],
+    globalParents: (home) => [join2(home, ".roo", "skills")],
+    projectParent: join2(".roo", "skills")
+  },
+  {
+    id: "trae",
+    label: "Trae",
+    detectHomeDirs: [".trae"],
+    globalParents: (home) => [join2(home, ".trae", "skills")],
+    projectParent: join2(".trae", "skills")
+  },
+  {
+    id: "amp",
+    label: "Amp",
+    detectHomeDirs: [join2(".config", "amp"), ".amp"],
+    globalParents: (home, env) => [join2(xdgConfigHome(home, env), "agents", "skills")],
+    projectParent: join2(".agents", "skills")
+  },
+  {
+    id: "goose",
+    label: "Goose",
+    detectHomeDirs: [join2(".config", "goose")],
+    globalParents: (home, env) => [join2(xdgConfigHome(home, env), "goose", "skills")],
+    projectParent: join2(".goose", "skills")
+  },
+  {
+    id: "kiro",
+    label: "Kiro",
+    detectHomeDirs: [".kiro"],
+    globalParents: (home) => [join2(home, ".kiro", "skills")],
+    projectParent: join2(".kiro", "skills")
+  },
+  {
+    id: "droid",
+    label: "Factory Droid",
+    detectHomeDirs: [".factory"],
+    globalParents: (home) => [join2(home, ".factory", "skills")],
+    projectParent: join2(".factory", "skills")
+  },
+  {
+    id: "continue",
+    label: "Continue",
+    detectHomeDirs: [".continue"],
+    globalParents: (home) => [join2(home, ".continue", "skills")],
+    projectParent: join2(".continue", "skills")
+  },
+  {
+    id: "universal",
+    label: "Universal (~/.agents/skills)",
+    detectHomeDirs: [".agents"],
+    globalParents: (home) => [join2(home, ".agents", "skills")],
+    projectParent: join2(".agents", "skills")
+  },
+  {
+    id: "project",
+    label: "Current project (./.agents/skills)",
+    detectHomeDirs: [],
+    globalParents: () => [],
+    projectParent: join2(".agents", "skills")
+  }
+];
+var AGENT_ALIASES = {
+  "claude-code": "claude",
+  "github-copilot": "copilot",
+  "gemini-cli": "gemini",
+  "roo-code": "roo",
+  factory: "droid",
+  agents: "universal"
+};
+function normalizeTargetId(raw) {
+  const key = raw.trim().toLowerCase();
+  return AGENT_ALIASES[key] ?? key;
+}
+function isAgentInstalled(spec, home, env = process.env) {
+  if (spec.id === "opencode" && existsSync(join2(xdgConfigHome(home, env), "opencode"))) return true;
+  if (spec.id === "amp" && existsSync(join2(xdgConfigHome(home, env), "amp"))) return true;
+  if (spec.id === "goose" && existsSync(join2(xdgConfigHome(home, env), "goose"))) return true;
+  return spec.detectHomeDirs.some((rel) => existsSync(join2(home, rel)));
+}
+function destinationsForAgent(spec, options = {}) {
+  const cwd = options.cwd ?? process.cwd();
+  const home = options.home ?? homedir2();
+  const env = options.env ?? process.env;
+  const scope = options.scope ?? "global";
+  if (spec.id === "project" || scope === "project") {
+    return [resolve2(cwd, spec.projectParent, CLI_SKILL_NAME)];
+  }
+  return spec.globalParents(home, env).map((parent) => join2(parent, CLI_SKILL_NAME));
+}
+function listSkillTargets(options = {}) {
+  const home = options.home ?? homedir2();
+  const env = options.env ?? process.env;
+  return SUPPORTED_SKILL_AGENTS.map((spec) => ({
+    id: spec.id,
+    label: spec.label,
+    detected: isAgentInstalled(spec, home, env),
+    destinations: destinationsForAgent(spec, options)
+  }));
+}
 function resolveSkillSourceDir() {
   const here = dirname(fileURLToPath(import.meta.url));
   const candidates = [
@@ -9987,32 +10171,65 @@ async function readBundledSkillFiles(sourceDir = resolveSkillSourceDir()) {
 function resolveInstallDirs(options = {}) {
   const cwd = options.cwd ?? process.cwd();
   const home = options.home ?? homedir2();
+  const env = options.env ?? process.env;
+  const scope = options.scope ?? "global";
   if (options.dir) {
-    return [resolve2(cwd, options.dir, CLI_SKILL_NAME)];
+    return {
+      selectedIds: ["custom"],
+      destinations: [resolve2(cwd, options.dir, CLI_SKILL_NAME)]
+    };
   }
-  const target = options.target ?? "all";
-  const named = {
-    claude: join2(home, ".claude", "skills", CLI_SKILL_NAME),
-    cursor: join2(home, ".cursor", "skills", CLI_SKILL_NAME),
-    codex: join2(home, ".codex", "skills", CLI_SKILL_NAME),
-    antigravity: join2(home, ".gemini", "antigravity", "skills", CLI_SKILL_NAME),
-    project: join2(cwd, ".agents", "skills", CLI_SKILL_NAME)
+  const byId = new Map(SUPPORTED_SKILL_AGENTS.map((spec) => [spec.id, spec]));
+  const rawTokens = (options.targets ?? ["detected"]).flatMap((token) => token.split(",")).map((token) => normalizeTargetId(token)).filter(Boolean);
+  const selectedSpecs = [];
+  const seenSpecs = /* @__PURE__ */ new Set();
+  const addSpec = (spec) => {
+    if (seenSpecs.has(spec.id)) return;
+    seenSpecs.add(spec.id);
+    selectedSpecs.push(spec);
   };
-  if (target !== "all") {
-    return [named[target]];
+  for (const token of rawTokens) {
+    if (token === "all") {
+      for (const spec of SUPPORTED_SKILL_AGENTS) {
+        if (spec.id === "project" && scope === "global") continue;
+        addSpec(spec);
+      }
+      continue;
+    }
+    if (token === "detected") {
+      let found = 0;
+      for (const spec of SUPPORTED_SKILL_AGENTS) {
+        if (spec.id === "project") continue;
+        if (isAgentInstalled(spec, home, env)) {
+          addSpec(spec);
+          found += 1;
+        }
+      }
+      if (found === 0) {
+        addSpec(byId.get("universal"));
+      }
+      continue;
+    }
+    const matched = byId.get(token);
+    if (!matched) {
+      const valid = [...SUPPORTED_SKILL_AGENTS.map((s) => s.id), "detected", "all"].join(", ");
+      throw new Error(`Unknown skill target "${token}". Supported targets: ${valid}`);
+    }
+    addSpec(matched);
   }
-  const detected = [];
-  const probes = [
-    { root: join2(home, ".claude"), dest: named.claude },
-    { root: join2(home, ".cursor"), dest: named.cursor },
-    { root: join2(home, ".codex"), dest: named.codex },
-    { root: join2(home, ".gemini", "antigravity"), dest: named.antigravity }
-  ];
-  for (const probe of probes) {
-    if (existsSync(probe.root)) detected.push(probe.dest);
+  const destinations = [];
+  const seenDirs = /* @__PURE__ */ new Set();
+  for (const spec of selectedSpecs) {
+    for (const dest of destinationsForAgent(spec, { scope, cwd, home, env })) {
+      if (seenDirs.has(dest)) continue;
+      seenDirs.add(dest);
+      destinations.push(dest);
+    }
   }
-  if (detected.length === 0) detected.push(named.project);
-  return detected;
+  return {
+    selectedIds: selectedSpecs.map((spec) => spec.id),
+    destinations
+  };
 }
 async function installSkillFiles(destinations, files) {
   const sourceFiles = files ?? await readBundledSkillFiles();
@@ -10028,8 +10245,134 @@ async function installSkillFiles(destinations, files) {
   return { installedDirs: [...destinations], filesWritten };
 }
 
+// cli/src/skillPrompt.ts
+import { emitKeypressEvents } from "node:readline";
+import { createInterface } from "node:readline/promises";
+async function promptSkillTargets(targets) {
+  if (!process.stdin.isTTY || !process.stderr.isTTY) return null;
+  const detectedIndices = /* @__PURE__ */ new Set();
+  targets.forEach((t, idx) => {
+    if (t.detected) detectedIndices.add(idx);
+  });
+  if (detectedIndices.size === 0) {
+    const universalIdx = targets.findIndex((t) => t.id === "universal");
+    if (universalIdx >= 0) detectedIndices.add(universalIdx);
+  }
+  if (typeof process.stdin.setRawMode === "function") {
+    return runRawCheckboxPicker(targets, detectedIndices);
+  }
+  return runLineFallbackPicker(targets, detectedIndices);
+}
+function runRawCheckboxPicker(targets, initialSelected) {
+  return new Promise((resolvePicker) => {
+    const stdin = process.stdin;
+    const out = process.stderr;
+    const selected = new Set(initialSelected);
+    let cursor = 0;
+    let renderedLines = 0;
+    const render = () => {
+      if (renderedLines > 0) {
+        out.write(`\x1B[${renderedLines}A\x1B[J`);
+      }
+      const lines = [
+        "Select AI clients to install the HTMLive CLI skill (\u2191/\u2193 move, Space toggle, a all/none, Enter confirm, q cancel):",
+        ""
+      ];
+      for (let i = 0; i < targets.length; i += 1) {
+        const item = targets[i];
+        const pointer = i === cursor ? ">" : " ";
+        const box = selected.has(i) ? "[x]" : "[ ]";
+        const tag = item.detected ? " (detected)" : "";
+        lines.push(` ${pointer} ${box} ${item.label.padEnd(36)} ${item.id}${tag}`);
+      }
+      lines.push("", `Selected: ${selected.size} client(s)`);
+      out.write(`${lines.join("\n")}
+`);
+      renderedLines = lines.length;
+    };
+    const cleanup = () => {
+      stdin.off("keypress", onKeypress);
+      if (stdin.isTTY) stdin.setRawMode(false);
+      stdin.pause();
+    };
+    const onKeypress = (_str, key) => {
+      if (!key) return;
+      if (key.ctrl && key.name === "c" || key.name === "escape" || key.name === "q") {
+        cleanup();
+        out.write("\n");
+        resolvePicker(null);
+        return;
+      }
+      if (key.name === "up" || key.name === "k") {
+        cursor = (cursor - 1 + targets.length) % targets.length;
+        render();
+        return;
+      }
+      if (key.name === "down" || key.name === "j") {
+        cursor = (cursor + 1) % targets.length;
+        render();
+        return;
+      }
+      if (key.name === "space") {
+        if (selected.has(cursor)) selected.delete(cursor);
+        else selected.add(cursor);
+        render();
+        return;
+      }
+      if (key.name === "a") {
+        if (selected.size === targets.length) selected.clear();
+        else targets.forEach((_, idx) => selected.add(idx));
+        render();
+        return;
+      }
+      if (key.name === "return" || key.name === "enter") {
+        cleanup();
+        out.write("\n");
+        const chosen = [...selected].sort((a, b) => a - b).map((idx) => targets[idx].id);
+        resolvePicker(chosen);
+      }
+    };
+    emitKeypressEvents(stdin);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.on("keypress", onKeypress);
+    render();
+  });
+}
+async function runLineFallbackPicker(targets, initialSelected) {
+  const out = process.stderr;
+  out.write("Select AI clients to install the HTMLive CLI skill:\n");
+  targets.forEach((item, idx) => {
+    const mark = initialSelected.has(idx) ? "*" : " ";
+    const tag = item.detected ? " (detected)" : "";
+    out.write(`  ${String(idx + 1).padStart(2)}. [${mark}] ${item.label} (${item.id})${tag}
+`);
+  });
+  const rl = createInterface({ input: process.stdin, output: process.stderr });
+  try {
+    const answer = (await rl.question('Enter numbers (e.g. 1,2,4), "all", or press Enter for [*] defaults (q to cancel): ')).trim();
+    if (!answer) {
+      return [...initialSelected].sort((a, b) => a - b).map((idx) => targets[idx].id);
+    }
+    if (answer.toLowerCase() === "q") return null;
+    if (answer.toLowerCase() === "all") return targets.map((t) => t.id);
+    const chosen = [];
+    for (const part of answer.split(/[\s,]+/).filter(Boolean)) {
+      const num = Number(part);
+      if (Number.isInteger(num) && num >= 1 && num <= targets.length) {
+        chosen.push(targets[num - 1].id);
+      } else {
+        chosen.push(part);
+      }
+    }
+    return chosen;
+  } finally {
+    rl.close();
+  }
+}
+
 // cli/src/cli.ts
-var CLI_VERSION = "0.1.0";
+var CLI_VERSION = "0.1.1";
 var VALUE_FLAGS = /* @__PURE__ */ new Set([
   "origin",
   "token",
@@ -10049,6 +10392,7 @@ var VALUE_FLAGS = /* @__PURE__ */ new Set([
   "outer",
   "inner",
   "target",
+  "scope",
   "dir",
   "old",
   "new"
@@ -10062,6 +10406,10 @@ function parseCliArgs(argv) {
     if (arg === "--") {
       positionals.push(...argv.slice(i + 1));
       break;
+    }
+    if (arg === "-y" || arg === "--yes") {
+      booleans.add("yes");
+      continue;
     }
     if (arg === "-h" || arg === "--help") {
       booleans.add("help");
@@ -10162,7 +10510,8 @@ Pages:
   delete     <id-or-url>
 
 Agent Skill:
-  skill install [--target claude|cursor|codex|antigravity|project|all] [--dir <path>]
+  skill install [--target <id,id|detected|all>] [--scope global|project] [--dir <path>] [-y|--yes]
+  skill targets [--scope global|project]
   skill print
 
 Global options:
@@ -10209,7 +10558,16 @@ async function runCli(argv, runtime = {}) {
   };
   try {
     if (command === "skill") {
-      return await runSkillCommand(args, { cwd, home: runtime.home, asJson, emit });
+      return await runSkillCommand(args, {
+        cwd,
+        home: runtime.home,
+        env,
+        asJson,
+        isInteractive: runtime.isInteractive ?? Boolean(process.stdin.isTTY && process.stderr.isTTY),
+        pickSkillTargets: runtime.pickSkillTargets ?? promptSkillTargets,
+        emit,
+        stderr
+      });
     }
     const config = await loadConfig({ configDir: runtime.configDir, env, originOverride });
     const client = new HtmliveClient({ origin: config.origin, token: config.token, fetch: runtime.fetch });
@@ -10600,6 +10958,11 @@ Lint warnings: ${updated.lintWarnings.length}` : ""}`
 }
 async function runSkillCommand(args, ctx) {
   const sub = args.positionals[1];
+  const rawScope = flagOne(args, "scope") ?? "global";
+  if (rawScope !== "global" && rawScope !== "project") {
+    throw new Error('Option --scope must be "global" or "project".');
+  }
+  const scope = rawScope;
   if (sub === "print") {
     const files = await readBundledSkillFiles();
     const main = files.find((f) => f.relPath === "SKILL.md");
@@ -10607,27 +10970,62 @@ async function runSkillCommand(args, ctx) {
     ctx.emit({ files }, main.content.trimEnd());
     return 0;
   }
-  if (sub === "install") {
-    const rawTarget = flagOne(args, "target") ?? "all";
-    const allowed = ["claude", "cursor", "codex", "antigravity", "project", "all"];
-    if (!allowed.includes(rawTarget)) {
-      throw new Error(`Invalid --target "${rawTarget}". Expected one of: ${allowed.join(", ")}.`);
-    }
-    const destinations = resolveInstallDirs({
-      target: rawTarget,
-      dir: flagOne(args, "dir"),
-      cwd: ctx.cwd,
-      home: ctx.home
+  if (sub === "targets" || sub === "list") {
+    const targets = listSkillTargets({ scope, cwd: ctx.cwd, home: ctx.home, env: ctx.env });
+    const lines = targets.map((t) => {
+      const mark = t.detected ? "[detected]" : "          ";
+      return `${t.id.padEnd(14)} ${mark} ${t.label.padEnd(36)} ${t.destinations.join(", ")}`;
     });
-    const result = await installSkillFiles(destinations);
+    ctx.emit({ scope, targets }, lines.join("\n"));
+    return 0;
+  }
+  if (sub === "install") {
+    const customDir = flagOne(args, "dir");
+    const explicitTargets = args.flags.get("target") ?? [];
+    const wantAll = args.booleans.has("all");
+    const skipPrompt = args.booleans.has("yes") || ctx.asJson;
+    let chosenTargets;
+    if (customDir) {
+      chosenTargets = void 0;
+    } else if (wantAll) {
+      chosenTargets = ["all"];
+    } else if (explicitTargets.length > 0) {
+      chosenTargets = explicitTargets;
+    } else if (!skipPrompt && ctx.isInteractive) {
+      const available = listSkillTargets({ scope, cwd: ctx.cwd, home: ctx.home, env: ctx.env });
+      const picked = await ctx.pickSkillTargets(available);
+      if (picked === null) {
+        ctx.stderr("Cancelled. No skill files were installed.\n");
+        return 0;
+      }
+      if (picked.length === 0) {
+        ctx.stderr("No clients selected. Nothing was installed.\n");
+        return 0;
+      }
+      chosenTargets = picked;
+    } else {
+      chosenTargets = ["detected"];
+    }
+    const resolved = resolveInstallDirs({
+      targets: chosenTargets,
+      dir: customDir,
+      scope,
+      cwd: ctx.cwd,
+      home: ctx.home,
+      env: ctx.env
+    });
+    const result = await installSkillFiles(resolved.destinations);
     ctx.emit(
-      result,
-      `Installed HTMLive CLI skill (${result.filesWritten} file(s)) to:
-${result.installedDirs.map((d) => `  - ${d}`).join("\n")}`
+      { scope, targets: resolved.selectedIds, ...result },
+      `Installed HTMLive CLI skill (${result.filesWritten} file(s)) for [${resolved.selectedIds.join(", ")}]:
+${result.installedDirs.map((d) => `  - ${d}`).join("\n")}
+Tip: run \`htmlive skill targets\` to see all supported clients, or pass \`--target claude,cursor,...\`.`
     );
     return 0;
   }
-  throw new Error("Usage: htmlive skill <install|print> [--target claude|cursor|codex|antigravity|project|all] [--dir <path>]");
+  throw new Error(
+    "Usage: htmlive skill <install|targets|print> [--target <id,id|detected|all>] [--scope global|project] [--dir <path>] [-y|--yes]"
+  );
 }
 
 // cli/src/bin.ts
